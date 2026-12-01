@@ -1,9 +1,9 @@
-name: Build YAS APK
+
+name: Build YAS Android APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -11,8 +11,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          mkdir -p project
+          unzip -q YAS-starter-project.zip -d project
+          ls -la project
+
+      - name: Enable AndroidX
+        run: |
+          echo "android.useAndroidX=true" >> project/gradle.properties
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -25,13 +35,10 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract project ZIP
-        run: unzip -q YAS-starter-project.zip -d project
-
-      - name: Build APK
+      - name: Build debug APK
         run: gradle -p project assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: YAS-debug-apk
